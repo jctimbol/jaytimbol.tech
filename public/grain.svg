@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <!--
+    Tileable print grain (specks), laid over the whole page
+    (see body::after in app/globals.css).
+
+    Layers (all grey, never pure black/white, so the grain reads as faded):
+      - fine specks:   small grey dust on paper and artwork;
+      - coarse flecks: occasional larger, softer blots;
+      - light flecks:  pale specks that wear into the black text.
+
+    Clumping: a large, high-contrast "patch" mask is added into each layer's
+    threshold, so it changes how MANY specks appear, not just how dark they
+    are. Patches are densely gritty; the space between them is almost clean.
+
+    Knobs:
+      - patch contrast: each mask's alpha row ("5 ... -2.2"); bigger/more
+                        negative = harder edges between gritty and clean;
+      - clumping:       k3 on each arithmetic feComposite (how much a patch
+                        boosts density); 0 = uniform grain;
+      - density:        the last number in each layer's final alpha row
+                        (more negative = fewer specks);
+      - tone:           0.5 / 0.62 / 0.85 are each layer's grey level.
+  -->
+  <filter id="g" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <!-- Patch masks: blotches a few hundred px across, hard-ish edges. -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.005" numOctaves="3" seed="21" stitchTiles="stitch" result="m1"/>
+    <feColorMatrix in="m1" type="matrix" result="mask1"
+      values="0 0 0 0 0
+              0 0 0 0 0
+              0 0 0 0 0
+              5 0 0 0 -2.2"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.008" numOctaves="2" seed="34" stitchTiles="stitch" result="m2"/>
+    <feColorMatrix in="m2" type="matrix" result="mask2"
+      values="0 0 0 0 0
+              0 0 0 0 0
+              0 0 0 0 0
+              5 0 0 0 -2.4"/>
+
+    <!-- Fine grey specks: noise + patch boost, then threshold. -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" stitchTiles="stitch" result="n1"/>
+    <feColorMatrix in="n1" type="matrix" result="n1a"
+      values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0"/>
+    <feComposite in="n1a" in2="mask1" operator="arithmetic" k1="0" k2="1" k3="0.12" k4="0" result="d1"/>
+    <feColorMatrix in="d1" type="matrix" result="fine"
+      values="0 0 0 0 0.5
+              0 0 0 0 0.5
+              0 0 0 0 0.5
+              0 0 0 8 -5.1"/>
+
+    <!-- Coarse, softer flecks, clumped by a different patch mask. -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.3" numOctaves="2" seed="8" stitchTiles="stitch" result="n2"/>
+    <feColorMatrix in="n2" type="matrix" result="n2a"
+      values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0"/>
+    <feComposite in="n2a" in2="mask2" operator="arithmetic" k1="0" k2="1" k3="0.12" k4="0" result="d2"/>
+    <feColorMatrix in="d2" type="matrix" result="coarse"
+      values="0 0 0 0 0.62
+              0 0 0 0 0.62
+              0 0 0 0 0.62
+              0 0 0 7 -4.9"/>
+
+    <!-- Pale flecks that wear into the text (inverted noise, same patches). -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" stitchTiles="stitch" result="n3"/>
+    <feColorMatrix in="n3" type="matrix" result="n3a"
+      values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1 0 0 0 1"/>
+    <feComposite in="n3a" in2="mask1" operator="arithmetic" k1="0" k2="1" k3="0.12" k4="0" result="d3"/>
+    <feColorMatrix in="d3" type="matrix" result="light"
+      values="0 0 0 0 0.85
+              0 0 0 0 0.85
+              0 0 0 0 0.85
+              0 0 0 8 -5.3"/>
+
+    <feMerge>
+      <feMergeNode in="coarse"/>
+      <feMergeNode in="fine"/>
+      <feMergeNode in="light"/>
+    </feMerge>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#g)"/>
+</svg>

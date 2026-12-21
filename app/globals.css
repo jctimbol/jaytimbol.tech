@@ -1,0 +1,261 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #000;
+  --paper: #fff;
+  /* Side padding grows with the viewport, so text never hugs the edge. */
+  --gutter: clamp(1.25rem, 4.2vw, 6rem);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100svh;
+  margin: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-averia), Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * Background artwork. Drawn on a fixed layer instead of with
+ * `background-attachment: fixed`, which iOS Safari ignores.
+ */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: url("/website.png");
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  background-size: cover;
+  pointer-events: none;
+}
+
+/*
+ * On tall, narrow screens a "cover" crop would show only the flourish.
+ * Scale the art so the birds and flourish sit in the lower right instead.
+ */
+@media (max-aspect-ratio: 4 / 5) {
+  body::before {
+    background-size: 210% auto;
+    opacity: 0.85;
+  }
+}
+
+/*
+ * Print grain over everything, text included, to match the artwork.
+ * A fixed overlay so it costs nothing while scrolling; it never takes clicks.
+ * Tune strength with opacity; texture knobs are in public/grain.svg.
+ */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background-image: url("/grain.svg");
+  background-size: 600px 600px;
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+/* Drop the grain for people who ask for more contrast. */
+@media (prefers-contrast: more) {
+  body::after {
+    display: none;
+  }
+}
+
+/* ---------- Page ---------- */
+
+.page {
+  /* Wide enough for the intro to sit on one line on desktop. */
+  max-width: calc(46em + 2 * var(--gutter));
+  padding: clamp(2rem, 5.5vmin, 6rem) var(--gutter) clamp(3rem, 8vmin, 6rem);
+  /*
+   * Text scales with the viewport's shorter side (vmin):
+   *  - landscape: follows height, so narrowing a window doesn't shrink
+   *    text until it becomes taller than it is wide;
+   *  - portrait (tablets): follows width, so every tablet is a scaled
+   *    copy of the same layout and the text fills a similar share of it.
+   * Sized so the whole page, through "Miscellaneous", fits in a typical
+   * desktop browser window without scrolling.
+   */
+  font-size: clamp(1rem, 2.37vmin, 2rem);
+  line-height: 1.35;
+  /* Stippled paper-coloured halo behind text; see app/stipple-halo.tsx. */
+  filter: url(#stipple-halo);
+}
+
+.page h1,
+.page h2 {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.page h1 {
+  font-size: clamp(2.75rem, 7vmin, 6rem);
+}
+
+.page h2 {
+  font-size: clamp(1.5rem, 3.45vmin, 3rem);
+  margin-bottom: 0.2em;
+}
+
+.intro {
+  margin: 0.35em 0 0;
+}
+
+.page section {
+  margin-top: 1.15em;
+}
+
+/* ---------- Lists ---------- */
+
+.page ul {
+  list-style: disc;
+  margin: 0;
+  padding-left: 1.6em;
+}
+
+.page ul ul {
+  padding-left: 1.4em;
+}
+
+.page li {
+  padding-left: 0.15em;
+}
+
+.page li::marker {
+  font-size: 0.8em;
+}
+
+/* ---------- Links ---------- */
+
+.page a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.16em;
+  text-decoration-skip-ink: auto;
+  transition: text-decoration-thickness 120ms ease, opacity 120ms ease;
+}
+
+.page a:hover {
+  text-decoration-thickness: 0.12em;
+}
+
+.page a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.page h2 a {
+  text-decoration-thickness: 0.05em;
+  text-underline-offset: 0.12em;
+}
+
+/* Award marker next to hackathon projects. */
+.award {
+  display: inline-block;
+}
+
+/* ---------- Favorite media page (/misc) ---------- */
+
+/* Full-width variant of .page, so seven covers fit across. */
+.page--wide {
+  max-width: none;
+}
+
+.page .back-link {
+  display: inline-block;
+  margin-bottom: 0.3em;
+  font-size: 1.4em;
+  line-height: 1;
+  text-decoration: none;
+  transition: transform 160ms ease;
+}
+
+.page .back-link:hover {
+  transform: translateX(-3px);
+}
+
+/* A bit more breathing room between the Albums and Films sections. */
+.page--wide section + section {
+  margin-top: 1.8em;
+}
+
+.page .media-grid {
+  --cols: 7;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: clamp(0.75rem, 2vw, 2.25rem);
+  list-style: none;
+  margin: 0.5em 0 0;
+  padding: 0;
+  /*
+   * Cap the grid's width by viewport height, so on wide screens both rows
+   * (square covers + 2:3 posters) still fit without scrolling.
+   */
+  max-width: 175vh;
+}
+
+@media (max-width: 1000px) {
+  .page .media-grid {
+    --cols: 4;
+  }
+}
+
+@media (max-width: 560px) {
+  .page .media-grid {
+    --cols: 3;
+  }
+}
+
+.page .media-grid li {
+  padding: 0;
+}
+
+.media-grid a {
+  display: block;
+  transition: transform 160ms ease;
+}
+
+.media-grid a:hover {
+  transform: translateY(-4px);
+}
+
+.media-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.media-grid--album img {
+  aspect-ratio: 1;
+}
+
+.media-grid--film img {
+  aspect-ratio: 2 / 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media-grid a,
+  .media-grid a:hover,
+  .page .back-link,
+  .page .back-link:hover {
+    transition: none;
+    transform: none;
+  }
+}
