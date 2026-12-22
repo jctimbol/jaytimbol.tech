@@ -21,7 +21,6 @@ import babyDriver from "@/public/movies/babydriver.png";
 
 export const metadata: Metadata = {
   title: "Favorite media",
-  description: "Some of my favorite albums and films.",
 };
 
 type Item = {

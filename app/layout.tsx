@@ -13,8 +13,6 @@ export const metadata: Metadata = {
   // Base for absolute URLs in link previews (Open Graph / Twitter images).
   metadataBase: new URL("https://jaytimbol.tech"),
   title: "Jay Timbol",
-  description:
-    "Undergraduate software engineering major @ SJSU interested in AI/ML and impactful tech.",
 };
 
 export const viewport: Viewport = {
