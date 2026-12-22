@@ -26,17 +26,33 @@ body {
 /*
  * Background artwork. Drawn on a fixed layer instead of with
  * `background-attachment: fixed`, which iOS Safari ignores.
+ *
+ * Fixed layers are sized to the large viewport (100lvh: the screen with the
+ * browser's toolbars hidden) rather than with `inset: 0`. On mobile, the
+ * toolbars show and hide as you scroll, and `inset: 0` makes the layer
+ * resize to follow them: the art jumps, and a strip at the bottom goes
+ * missing until the browser catches up. At a constant 100lvh the layer never
+ * changes size; while the toolbars are showing, its bottom edge simply sits
+ * under them.
  */
-body::before {
+body::before,
+body::after {
   content: "";
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh; /* fallback for browsers without lvh */
+  height: 100lvh;
+  pointer-events: none;
+}
+
+body::before {
   z-index: -1;
   background-image: url("/website.png");
   background-repeat: no-repeat;
   background-position: right bottom;
   background-size: cover;
-  pointer-events: none;
 }
 
 /*
@@ -56,14 +72,10 @@ body::before {
  * Tune strength with opacity; texture knobs are in public/grain.svg.
  */
 body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
   z-index: 10;
   background-image: url("/grain.svg");
   background-size: 600px 600px;
   opacity: 0.25;
-  pointer-events: none;
 }
 
 /* Drop the grain for people who ask for more contrast. */
