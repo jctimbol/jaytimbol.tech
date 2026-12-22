@@ -7,25 +7,15 @@
   --gutter: clamp(1.25rem, 4.2vw, 6rem);
 }
 
-/*
- * The page's own background: paper with the print grain worked in (white at
- * 75% over the grain tile = the grain at 25%, matching the overlay below).
- * It shows when you scroll or bounce past the page's edges, so it should look
- * like the rest of the page.
- */
 html {
   -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
-  background:
-    linear-gradient(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.75)),
-    url("/grain.svg") 0 0 / 600px 600px,
-    var(--paper);
 }
 
 body {
   min-height: 100svh;
   margin: 0;
-  /* No background here: it would paint over the artwork layer below. */
+  background-color: var(--paper);
   color: var(--ink);
   font-family: var(--font-averia), Georgia, "Times New Roman", serif;
   font-weight: 400;
@@ -34,50 +24,31 @@ body {
 }
 
 /*
- * Two screen-sized layers that stay put while the page scrolls: the artwork
- * (behind the text) and the print grain (over everything).
+ * Background artwork. Drawn on a fixed layer instead of with
+ * `background-attachment: fixed`, which iOS Safari ignores.
  *
- * They are sticky, not fixed. Safari 26 on iPhone cuts fixed layers off at the
- * top of its toolbar, whatever their size, while the page's own content
- * carries on underneath the glass; sticky layers are part of the page, so they
- * do too. Each sits first in its parent, sticks to the top, and gives back its
- * own height with a negative margin so it takes up no room.
- *
- * Height: 100lvh, the screen with the browser's toolbars hidden, so the
- * layers never resize (and the art never jumps) as toolbars show and hide.
- * On iPhone, 100lvh still stops short of the bottom edge, so phones running
- * Safari (the only browser with -webkit-touch-callout) get extra height to
- * reach it.
+ * Fixed layers are sized to the large viewport (100lvh: the screen with the
+ * browser's toolbars hidden) rather than with `inset: 0`. On mobile, the
+ * toolbars show and hide as you scroll, and `inset: 0` makes the layer
+ * resize to follow them: the art jumps, and a strip at the bottom goes
+ * missing until the browser catches up. At a constant 100lvh the layer never
+ * changes size; while the toolbars are showing, its bottom edge simply sits
+ * under them.
  */
-:root {
-  --layer-height: 100vh; /* fallback for browsers without lvh */
-  --layer-height: 100lvh;
-}
-
-@supports (-webkit-touch-callout: none) {
-  @media (max-width: 1000px) and (max-height: 1000px) {
-    :root {
-      --layer-height: calc(100lvh + 80px);
-    }
-  }
-}
-
-html::before,
-body::before {
+body::before,
+body::after {
   content: "";
-  display: block;
-  position: sticky;
+  position: fixed;
   top: 0;
-  height: var(--layer-height);
-  margin-bottom: calc(-1 * var(--layer-height));
+  left: 0;
+  right: 0;
+  height: 100vh; /* fallback for browsers without lvh */
+  height: 100lvh;
   pointer-events: none;
 }
 
-/* Background artwork, on paper (which hides the page background's grain, so
-   the grain is never doubled). */
 body::before {
   z-index: -1;
-  background-color: var(--paper);
   background-image: url("/website.png");
   background-repeat: no-repeat;
   background-position: right bottom;
@@ -91,21 +62,16 @@ body::before {
 @media (max-aspect-ratio: 4 / 5) {
   body::before {
     background-size: 210% auto;
-    /* Fade the art, not the paper under it. */
-    background-image:
-      linear-gradient(rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.15)),
-      url("/website.png");
-    background-size: auto, 210% auto;
-    background-repeat: repeat, no-repeat;
+    opacity: 0.85;
   }
 }
 
 /*
  * Print grain over everything, text included, to match the artwork.
- * It never takes clicks. Tune strength with opacity (and the page background
- * above to match); texture knobs are in public/grain.svg.
+ * A fixed overlay so it costs nothing while scrolling; it never takes clicks.
+ * Tune strength with opacity; texture knobs are in public/grain.svg.
  */
-html::before {
+body::after {
   z-index: 10;
   background-image: url("/grain.svg");
   background-size: 600px 600px;
@@ -114,11 +80,7 @@ html::before {
 
 /* Drop the grain for people who ask for more contrast. */
 @media (prefers-contrast: more) {
-  html {
-    background: var(--paper);
-  }
-
-  html::before {
+  body::after {
     display: none;
   }
 }
