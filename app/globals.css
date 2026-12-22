@@ -184,9 +184,21 @@ body::after {
 
 /* ---------- Favorite media page (/misc) ---------- */
 
-/* Full-width variant of .page, so seven covers fit across. */
+/*
+ * Full-width variant of .page, so seven covers fit across.
+ *
+ * The stippled halo goes on the text only, not the whole page: the cover rows
+ * scroll sideways, and a halo over them would be redrawn on every frame of a
+ * scroll, which makes scrolling stutter on phones.
+ */
 .page--wide {
   max-width: none;
+  filter: none;
+}
+
+.page--wide header,
+.page--wide h2 {
+  filter: url(#stipple-halo-text);
 }
 
 .page .back-link {
@@ -207,19 +219,36 @@ body::after {
   margin-top: 1.8em;
 }
 
+/*
+ * One row of covers per section, --cols visible at a time; the rest scroll
+ * sideways. The row reaches into the page gutters (negative margin, matching
+ * padding), so covers slide out to the screen edge instead of being cut off
+ * at the text margin. Vertical padding leaves room for the hover lift and
+ * focus outline, which the scroll box would otherwise clip.
+ */
 .page .media-grid {
   --cols: 7;
+  --gap: clamp(0.75rem, 2vw, 2.25rem);
+  --room: 8px;
   display: grid;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  gap: clamp(0.75rem, 2vw, 2.25rem);
+  grid-auto-flow: column;
+  /* 100% is the content box: the same width the grid had before. */
+  grid-auto-columns: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  gap: var(--gap);
   list-style: none;
-  margin: 0.5em 0 0;
-  padding: 0;
+  margin: calc(0.5em - var(--room)) calc(-1 * var(--gutter)) calc(-1 * var(--room));
+  padding: var(--room) var(--gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  /* No scrollbar: the next cover peeking in shows that the row scrolls. */
+  scrollbar-width: none;
   /*
-   * Cap the grid's width by viewport height, so on wide screens both rows
-   * (square covers + 2:3 posters) still fit without scrolling.
+   * Cap the visible covers' width by viewport height, so on wide screens both
+   * rows (square covers + 2:3 posters) still fit without scrolling the page.
    */
-  max-width: 175vh;
+  max-width: calc(175vh + 2 * var(--gutter));
 }
 
 @media (max-width: 1000px) {
@@ -228,14 +257,30 @@ body::after {
   }
 }
 
+/*
+ * Phones: no sideways scrolling. Covers wrap onto as many rows as they need
+ * (nine make a 3×3 grid), inside the normal text margins.
+ */
 @media (max-width: 560px) {
   .page .media-grid {
     --cols: 3;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    margin: 0.5em 0 0;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
   }
+}
+
+/* Older Safari ignores scrollbar-width. */
+.page .media-grid::-webkit-scrollbar {
+  display: none;
 }
 
 .page .media-grid li {
   padding: 0;
+  scroll-snap-align: start;
 }
 
 .media-grid a {

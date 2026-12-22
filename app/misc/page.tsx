@@ -10,6 +10,8 @@ import breakEven from "@/public/albums/breakeven.png";
 import softError from "@/public/albums/softerror.png";
 import bestOfSade from "@/public/albums/thebestofsade.png";
 import forUs from "@/public/albums/forus.png";
+import heart from "@/public/albums/heart.png";
+import beatsAndBreaks from "@/public/albums/beatsandbreaks.png";
 
 import youCanSeeEverything from "@/public/movies/youcanseeeverything.png";
 import eighteenByTwo from "@/public/movies/18x2.png";
@@ -18,6 +20,8 @@ import backrooms from "@/public/movies/backrooms.png";
 import iSawTheTvGlow from "@/public/movies/isawthetvglow.png";
 import obsession from "@/public/movies/obsession.png";
 import babyDriver from "@/public/movies/babydriver.png";
+import meanGirls from "@/public/movies/meangirls.png";
+import skweezyJibbs from "@/public/movies/skweezy.png";
 
 export const metadata: Metadata = {
   title: "Favorite media",
@@ -39,6 +43,8 @@ const albums: Item[] = [
   { title: "Soft Error", by: "Yves", image: softError, href: "https://open.spotify.com/album/1FKp8rzndJTPygzxV8rq98" },
   { title: "The Best of Sade", by: "Sade", image: bestOfSade, href: "https://open.spotify.com/album/3uSWaQxJAdm5MWKQkQJNoK" },
   { title: "for us", by: "nate sib", image: forUs, href: "https://open.spotify.com/album/0dLV7pFGKpSsJBMQr0FAjf" },
+  { title: "♡ (Heart)", by: "Jane Remover", image: heart, href: "https://open.spotify.com/album/2XeflvA0dNvjpX0vxukgiv" },
+  { title: "Beats and Breaks from the Flower Patch", by: "Kitty Craft", image: beatsAndBreaks, href: "https://open.spotify.com/album/5CPcCM0t4qynEtcKvtGWKj" },
 ];
 
 const films: Item[] = [
@@ -49,6 +55,8 @@ const films: Item[] = [
   { title: "I Saw the TV Glow", image: iSawTheTvGlow, href: "https://www.imdb.com/title/tt15574270/" },
   { title: "Obsession", image: obsession, href: "https://www.imdb.com/title/tt37287335/" },
   { title: "Baby Driver", image: babyDriver, href: "https://www.imdb.com/title/tt3890160/" },
+  { title: "Mean Girls", image: meanGirls, href: "https://www.imdb.com/title/tt0377092/" },
+  { title: "Skweezy Jibbs Makes a Movie", image: skweezyJibbs, href: "https://www.imdb.com/title/tt37656190/" },
 ];
 
 // Rendered width of one grid cell at each breakpoint (see .media-grid).
@@ -89,10 +97,12 @@ export default function Misc() {
   return (
     <main className="page page--wide">
       <StippleHalo />
-      <Link href="/" className="back-link" aria-label="Back to home" title="Home">
-        ←
-      </Link>
-      <h1>Some of my favorite media :)</h1>
+      <header>
+        <Link href="/" className="back-link" aria-label="Back to home" title="Home">
+          ←
+        </Link>
+        <h1>Some of my favorite media :)</h1>
+      </header>
 
       <section aria-labelledby="albums">
         <h2 id="albums">Albums</h2>
