@@ -4,7 +4,7 @@ import StippleHalo from "./stipple-halo";
 
 // Fill these in with your real URLs.
 const links = {
-  aaai: "https://sites.google.com/view/social-sims-with-llms/social-sim27",
+  aaai: "https://openreview.net/pdf?id=RXpDCWyHSo",
   sjsuResearch: "https://docs.google.com/presentation/d/1fYQQk9JOVHWzBMQfW5EaZUr_rDzXeXQi1t3g67XuRus/edit?usp=sharing",
   fireproof: "https://devpost.com/software/fire-proof",
   perch: "https://devpost.com/software/perch-eq5sim",
